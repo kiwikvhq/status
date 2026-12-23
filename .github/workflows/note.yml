@@ -1,0 +1,51 @@
+# Puts a note at the top of the status page, such as "Saving is slow, we're
+# looking into it". Leave both messages empty to clear it.
+name: Note
+
+on:
+  workflow_dispatch:
+    inputs:
+      english:
+        description: "The note in English (empty to clear)"
+        required: false
+      indonesian:
+        description: "The note in Indonesian (optional)"
+        required: false
+      level:
+        description: "How serious"
+        type: choice
+        options: [info, warning, outage]
+        default: info
+
+permissions:
+  contents: write
+
+concurrency:
+  group: check
+  cancel-in-progress: false
+
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: data
+          path: data
+      - name: Write
+        env:
+          NOTE_EN: ${{ inputs.english }}
+          NOTE_ID: ${{ inputs.indonesian }}
+          NOTE_LEVEL: ${{ inputs.level }}
+        run: node scripts/note.mjs data
+      - name: Save
+        working-directory: data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -q -m "note"
+          git push -q origin HEAD:data

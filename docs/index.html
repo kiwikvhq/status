@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>kiwikv status</title>
+<meta name="description" content="Whether kiwikv's API, storage and dashboard are working right now, and over the last 90 days." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2367a83a'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23f4f1de'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #fbfaf5; --card: #ffffff; --text: #1d2318; --muted: #66705e; --line: #e4e2d6;
+    --up: #4f9a2c; --slow: #d49b1d; --down: #c9452f; --none: #d9d7cc; --accent: #4f9a2c;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #12160f; --card: #1a2016; --text: #ecefe4; --muted: #a2ab97; --line: #2c3426; --none: #343c2d; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 48px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 28px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 22px; color: var(--text); text-decoration: none; }
+  .brand span { font-weight: 400; color: var(--muted); }
+  .lang { display: flex; gap: 4px; }
+  .lang button { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  .lang button[aria-pressed="true"] { color: var(--text); border-color: var(--accent); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; }
+  .overall { display: flex; align-items: center; gap: 12px; }
+  .overall h1 { margin: 0; font-size: 22px; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; background: var(--none); }
+  .dot.up { background: var(--up); } .dot.slow { background: var(--slow); } .dot.down { background: var(--down); }
+  .sub { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
+  .stale { color: var(--down); }
+  .note { border-left: 4px solid var(--accent); }
+  .note.warning { border-left-color: var(--slow); } .note.outage { border-left-color: var(--down); }
+  .note p { margin: 0; }
+  .row { padding: 14px 0; border-top: 1px solid var(--line); }
+  .row:first-child { border-top: 0; padding-top: 0; }
+  .row-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .name { font-weight: 600; }
+  .state { font-size: 14px; color: var(--muted); white-space: nowrap; }
+  .state b.up { color: var(--up); } .state b.slow { color: var(--slow); } .state b.down { color: var(--down); }
+  .bars { display: flex; gap: 2px; height: 30px; margin-top: 10px; }
+  .bars i { flex: 1; border-radius: 2px; background: var(--none); }
+  .bars i.up { background: var(--up); } .bars i.slow { background: var(--slow); } .bars i.down { background: var(--down); }
+  .scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 4px; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  ul.plain { list-style: none; padding: 0; margin: 0; }
+  ul.plain li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  ul.plain li:first-child { border-top: 0; }
+  .muted { color: var(--muted); }
+  footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 28px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="brand" href="https://kiwikv.my.id/">kiwikv <span id="t-status">status</span></a>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="id">ID</button>
+    </div>
+  </header>
+
+  <section id="note" class="card note" hidden><p id="note-text"></p><p class="sub" id="note-at"></p></section>
+
+  <section class="card">
+    <div class="overall"><span class="dot" id="overall-dot"></span><h1 id="overall">…</h1></div>
+    <p class="sub" id="checked"></p>
+  </section>
+
+  <section class="card" id="checks" aria-live="polite"></section>
+
+  <section class="card" id="outside" hidden>
+    <h2 id="t-outside"></h2>
+    <ul class="plain" id="outside-list"></ul>
+    <p class="sub" id="t-outside-sub"></p>
+  </section>
+
+  <section class="card" id="events-card" hidden>
+    <h2 id="t-events"></h2>
+    <ul class="plain" id="events"></ul>
+  </section>
+
+  <footer><span id="t-footer"></span> · <a href="https://kiwikv.my.id/">kiwikv.my.id</a></footer>
+</main>
+
+<script>
+  // The checks' results live on this repository's `data` branch (scripts/check.mjs).
+  const DATA = 'https://raw.githubusercontent.com/kiwikvhq/status/data/';
+  const DAYS = 90;
+  // A round is due every 5 minutes; past this the page says the checks have stopped.
+  const STALE_MIN = 20;
+
+  const TEXT = {
+    en: {
+      status: 'status', allUp: 'Everything is working', someSlow: 'Some parts are slow', someDown: 'Something isn’t working',
+      noData: 'No checks yet', checked: (m) => (m < 1 ? 'Checked just now' : `Checked ${m} min ago`),
+      stale: (m) => `The checks stopped ${m} minutes ago, so this may be out of date.`,
+      up: 'Up', slow: 'Slow', down: 'Down', ms: (n) => `${n} ms`, uptime: (p) => `${p}% up over ${DAYS} days`,
+      daysAgo: `${DAYS} days ago`, today: 'Today', outside: 'Seen from outside (UptimeRobot)',
+      outsideSub: 'A second, independent check from UptimeRobot’s servers.',
+      ur: { up: 'Up', down: 'Down', paused: 'Paused', pending: 'Not checked yet', unknown: 'Unknown' },
+      events: 'Recent changes', wentDown: (n) => `${n} went down`, cameBack: (n) => `${n} came back`,
+      footer: 'Checked every 5 minutes from GitHub', posted: (t) => `Posted ${t}`,
+    },
+    id: {
+      status: 'status', allUp: 'Semua berjalan normal', someSlow: 'Beberapa bagian lambat', someDown: 'Ada yang tidak berjalan',
+      noData: 'Belum ada pemeriksaan', checked: (m) => (m < 1 ? 'Baru saja diperiksa' : `Diperiksa ${m} menit lalu`),
+      stale: (m) => `Pemeriksaan berhenti ${m} menit lalu, jadi info ini mungkin sudah lama.`,
+      up: 'Normal', slow: 'Lambat', down: 'Gangguan', ms: (n) => `${n} md`, uptime: (p) => `${p}% normal dalam ${DAYS} hari`,
+      daysAgo: `${DAYS} hari lalu`, today: 'Hari ini', outside: 'Dilihat dari luar (UptimeRobot)',
+      outsideSub: 'Pemeriksaan kedua yang terpisah dari server UptimeRobot.',
+      ur: { up: 'Normal', down: 'Gangguan', paused: 'Dijeda', pending: 'Belum diperiksa', unknown: 'Tidak diketahui' },
+      events: 'Perubahan terakhir', wentDown: (n) => `${n} mengalami gangguan`, cameBack: (n) => `${n} kembali normal`,
+      footer: 'Diperiksa tiap 5 menit dari GitHub', posted: (t) => `Diposting ${t}`,
+    },
+  };
+
+  let lang = localStorage.getItem('lang') || ((navigator.language || '').toLowerCase().startsWith('id') ? 'id' : 'en');
+  if (!TEXT[lang]) lang = 'en';
+  let state = { latest: null, daily: null, events: [], note: null };
+
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const dayOf = (ms) => new Date(ms + 7 * 3600000).toISOString().slice(0, 10);
+  const when = (iso) => new Date(iso).toLocaleString(lang === 'id' ? 'id-ID' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' });
+  const level = (c) => (!c.ok ? 'down' : c.slow ? 'slow' : 'up');
+
+  async function getJson(name) {
+    const res = await fetch(`${DATA}${name}?t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(String(res.status));
+    return res.json();
+  }
+
+  async function load() {
+    const [latest, daily, events, note] = await Promise.all(
+      ['latest.json', 'daily.json', 'events.json', 'note.json'].map((n) => getJson(n).catch(() => null)),
+    );
+    state = { latest, daily, events: events || [], note };
+    render();
+  }
+
+  function render() {
+    const t = TEXT[lang];
+    document.documentElement.lang = lang;
+    for (const b of document.querySelectorAll('.lang button')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+    $('t-status').textContent = t.status;
+    $('t-footer').textContent = t.footer;
+
+    // The note.
+    const note = state.note;
+    $('note').hidden = !note;
+    if (note) {
+      $('note').className = `card note ${note.level || 'info'}`;
+      $('note-text').textContent = note.message?.[lang] || note.message?.en || '';
+      $('note-at').textContent = t.posted(when(note.at));
+    }
+
+    // The summary.
+    const latest = state.latest;
+    const checks = latest?.checks || [];
+    const worst = checks.some((c) => !c.ok) ? 'down' : checks.some((c) => c.slow) ? 'slow' : checks.length ? 'up' : '';
+    $('overall-dot').className = `dot ${worst}`;
+    $('overall').textContent = !checks.length ? t.noData : worst === 'down' ? t.someDown : worst === 'slow' ? t.someSlow : t.allUp;
+    const checked = $('checked');
+    checked.className = 'sub';
+    if (latest?.at) {
+      const mins = Math.floor((Date.now() - Date.parse(latest.at)) / 60000);
+      checked.textContent = mins > STALE_MIN ? t.stale(mins) : t.checked(mins);
+      if (mins > STALE_MIN) checked.className = 'sub stale';
+    } else checked.textContent = '';
+
+    // Each check, with a bar per day.
+    const box = $('checks');
+    box.replaceChildren();
+    const days = state.daily?.days || {};
+    const now = Date.now();
+    for (const c of checks) {
+      const row = el('div', 'row');
+      const head = el('div', 'row-head');
+      head.append(el('span', 'name', c.name?.[lang] || c.name?.en || c.id));
+      const st = el('span', 'state');
+      const lv = level(c);
+      st.append(el('b', lv, t[lv]));
+      if (c.ok) st.append(document.createTextNode(` · ${t.ms(c.ms)}`));
+      head.append(st);
+      row.append(head);
+
+      const bars = el('div', 'bars');
+      let n = 0, up = 0;
+      for (let i = DAYS - 1; i >= 0; i--) {
+        const key = dayOf(now - i * 86400000);
+        const d = days[key]?.[c.id];
+        const bar = el('i');
+        if (d && d.n) {
+          n += d.n; up += d.up;
+          const share = d.up / d.n;
+          bar.className = share >= 0.995 ? 'up' : share >= 0.95 ? 'slow' : 'down';
+          bar.title = `${key}: ${(share * 100).toFixed(1)}%`;
+        } else bar.title = key;
+        bars.append(bar);
+      }
+      row.append(bars);
+      const scale = el('div', 'scale');
+      scale.append(el('span', null, t.daysAgo), el('span', null, n ? t.uptime((Math.floor((up / n) * 1000) / 10).toString()) : ''), el('span', null, t.today));
+      row.append(scale);
+      box.append(row);
+    }
+
+    // UptimeRobot's view.
+    const outside = latest?.outside;
+    $('outside').hidden = !outside || !outside.length;
+    if (outside && outside.length) {
+      $('t-outside').textContent = t.outside;
+      $('t-outside-sub').textContent = t.outsideSub;
+      const list = $('outside-list');
+      list.replaceChildren();
+      for (const m of outside) {
+        const li = el('li');
+        const s = el('b', m.status === 'up' ? 'up' : m.status === 'down' ? 'down' : '', t.ur[m.status] || t.ur.unknown);
+        s.style.color = m.status === 'up' ? 'var(--up)' : m.status === 'down' ? 'var(--down)' : 'var(--muted)';
+        li.append(el('span', null, m.name), s);
+        list.append(li);
+      }
+    }
+
+    // Recent changes.
+    const names = Object.fromEntries(checks.map((c) => [c.id, c.name?.[lang] || c.name?.en || c.id]));
+    const events = state.events.slice(0, 10);
+    $('events-card').hidden = !events.length;
+    if (events.length) {
+      $('t-events').textContent = t.events;
+      const list = $('events');
+      list.replaceChildren();
+      for (const e of events) {
+        const li = el('li');
+        const name = names[e.id] || e.id;
+        li.append(el('span', null, e.ok ? t.cameBack(name) : t.wentDown(name)), el('span', 'muted', when(e.at)));
+        list.append(li);
+      }
+    }
+  }
+
+  for (const b of document.querySelectorAll('.lang button'))
+    b.addEventListener('click', () => { lang = b.dataset.lang; localStorage.setItem('lang', lang); render(); });
+
+  load();
+  setInterval(load, 60000);
+  setInterval(render, 30000);
+</script>
+</body>
+</html>

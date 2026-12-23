@@ -1,0 +1,52 @@
+# Checks kiwikv and saves the result to the `data` branch, which the page
+# reads. Started every 5 minutes from outside (a repository_dispatch of type
+# "check"), with GitHub's own schedule every 15 minutes as a backup, and by
+# hand from the Actions tab.
+name: Check
+
+on:
+  repository_dispatch:
+    types: [check]
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# One round at a time; a round asked for while one runs waits.
+concurrency:
+  group: check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: data
+          path: data
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check
+        env:
+          SIGNIN_URL: ${{ vars.SIGNIN_URL }}
+          UPTIMEROBOT_API_KEY: ${{ secrets.UPTIMEROBOT_API_KEY }}
+        run: node scripts/check.mjs data
+      - name: Save
+        working-directory: data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -q -m "check $(date -u +%FT%TZ)"
+          for i in 1 2 3; do
+            git push -q origin HEAD:data && exit 0
+            git pull -q --rebase origin data
+          done
+          exit 1

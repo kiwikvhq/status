@@ -1,0 +1,5 @@
+[
+  { "id": "api", "name": { "en": "API", "id": "API" }, "url": "https://api.kiwikv.my.id/healthz" },
+  { "id": "storage", "name": { "en": "Storage", "id": "Penyimpanan" }, "url": "https://api.kiwikv.my.id/readyz" },
+  { "id": "website", "name": { "en": "Website and dashboard", "id": "Situs dan dasbor" }, "url": "https://kiwikv.my.id/dashboard" }
+]
