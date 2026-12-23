@@ -5,58 +5,85 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>kiwikv status</title>
 <meta name="description" content="Whether kiwikv's API, storage and dashboard are working right now, and over the last 90 days." />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2367a83a'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23f4f1de'/%3E%3C/svg%3E" />
+<meta name="theme-color" content="#f5f8ec" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#15120d" media="(prefers-color-scheme: dark)" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%237a5c3e'/%3E%3Ccircle cx='32' cy='32' r='26.5' fill='%23b5d65a'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23f5f8ec'/%3E%3Cg fill='%23241c14'%3E%3Ccircle cx='45' cy='32' r='2'/%3E%3Ccircle cx='41.2' cy='41.2' r='2'/%3E%3Ccircle cx='32' cy='45' r='2'/%3E%3Ccircle cx='22.8' cy='41.2' r='2'/%3E%3Ccircle cx='19' cy='32' r='2'/%3E%3Ccircle cx='22.8' cy='22.8' r='2'/%3E%3Ccircle cx='32' cy='19' r='2'/%3E%3Ccircle cx='41.2' cy='22.8' r='2'/%3E%3C/g%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=swap" />
 <style>
+  /* The homepage's colours, from the fruit: the pale core, the green flesh,
+     the black seeds and the brown skin. Dark is the kiwi at night. */
   :root {
-    --bg: #fbfaf5; --card: #ffffff; --text: #1d2318; --muted: #66705e; --line: #e4e2d6;
-    --up: #4f9a2c; --slow: #d49b1d; --down: #c9452f; --none: #d9d7cc; --accent: #4f9a2c;
+    --core: #f5f8ec; --flesh: #b5d65a; --flesh-deep: #4e7a12; --seed: #241c14; --skin: #7a5c3e;
+    --bg: var(--core); --card: #fcfdf7; --text: var(--seed); --muted: #5a5145; --line: #d5ddbd;
+    --soft: #e6edd2; --none: #dfe5ca; --up: var(--flesh-deep); --slow: #b7791f; --down: #b3261e;
+    --kv-text: var(--core); --button-text: #fbfdf4;
+    --shadow: 0 1px 0 #fff inset, 0 18px 40px -24px rgb(36 28 20 / 0.45);
     color-scheme: light dark;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #12160f; --card: #1a2016; --text: #ecefe4; --muted: #a2ab97; --line: #2c3426; --none: #343c2d; }
+    :root {
+      --flesh-deep: #a6c94a;
+      --bg: #15120d; --card: #1d1913; --text: #eef2e1; --muted: #b6ad99; --line: #382f24;
+      --soft: #252019; --none: #2f281f; --up: var(--flesh); --slow: #e0a63a; --down: #f2675e;
+      --kv-text: var(--seed); --button-text: #1b1a0d;
+      --shadow: 0 18px 40px -24px rgb(0 0 0 / 0.7);
+    }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 48px; }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 28px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 22px; color: var(--text); text-decoration: none; }
-  .brand span { font-weight: 400; color: var(--muted); }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 20px 48px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 28px; min-height: 48px; }
+  .display { font-family: 'Bricolage Grotesque', 'Instrument Sans', sans-serif; letter-spacing: -0.02em; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 24px; color: var(--text); text-decoration: none; }
+  .wordmark { display: inline-flex; align-items: center; }
+  .wordmark .kv { margin-left: 0.08em; border-radius: 0.22em; background: var(--flesh-deep); color: var(--kv-text); padding: 0 0.2em 0.06em; line-height: 1.15; }
+  .brand .tag { font-family: 'Instrument Sans', sans-serif; font-weight: 400; font-size: 17px; color: var(--muted); letter-spacing: 0; }
   .lang { display: flex; gap: 4px; }
-  .lang button { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
-  .lang button[aria-pressed="true"] { color: var(--text); border-color: var(--accent); }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; }
+  .lang button { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 4px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+  .lang button[aria-pressed="true"] { color: var(--text); border-color: var(--flesh-deep); background: var(--soft); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; margin-bottom: 16px; }
   .overall { display: flex; align-items: center; gap: 12px; }
-  .overall h1 { margin: 0; font-size: 22px; }
+  .overall h1 { margin: 0; font-size: 26px; font-weight: 700; }
   .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; background: var(--none); }
-  .dot.up { background: var(--up); } .dot.slow { background: var(--slow); } .dot.down { background: var(--down); }
+  .dot.up { background: var(--up); box-shadow: 0 0 0 5px color-mix(in srgb, var(--up) 18%, transparent); }
+  .dot.slow { background: var(--slow); } .dot.down { background: var(--down); }
   .sub { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
-  .stale { color: var(--down); }
-  .note { border-left: 4px solid var(--accent); }
+  .sub:empty { display: none; }
+  .note { border-left: 4px solid var(--flesh-deep); }
   .note.warning { border-left-color: var(--slow); } .note.outage { border-left-color: var(--down); }
   .note p { margin: 0; }
-  .row { padding: 14px 0; border-top: 1px solid var(--line); }
+  .row { padding: 16px 0; border-top: 1px solid var(--line); }
   .row:first-child { border-top: 0; padding-top: 0; }
+  .row:last-child { padding-bottom: 0; }
   .row-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
   .name { font-weight: 600; }
   .state { font-size: 14px; color: var(--muted); white-space: nowrap; }
   .state b.up { color: var(--up); } .state b.slow { color: var(--slow); } .state b.down { color: var(--down); }
-  .bars { display: flex; gap: 2px; height: 30px; margin-top: 10px; }
-  .bars i { flex: 1; border-radius: 2px; background: var(--none); }
+  .bars { display: flex; gap: 2px; height: 32px; margin-top: 10px; }
+  .bars i { flex: 1; border-radius: 3px; background: var(--none); }
   .bars i.up { background: var(--up); } .bars i.slow { background: var(--slow); } .bars i.down { background: var(--down); }
-  .scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 4px; }
-  h2 { font-size: 16px; margin: 0 0 10px; }
+  .scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  h2 { font-size: 17px; margin: 0 0 10px; }
   ul.plain { list-style: none; padding: 0; margin: 0; }
-  ul.plain li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  ul.plain li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; }
   ul.plain li:first-child { border-top: 0; }
   .muted { color: var(--muted); }
-  footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 28px; }
-  footer a { color: inherit; }
+  /* The note about kiwikv itself, leading to the homepage. */
+  .promo { display: flex; align-items: center; gap: 20px; margin-top: 28px; padding: 24px; background: var(--soft); border-color: transparent; box-shadow: var(--shadow); text-decoration: none; color: inherit; }
+  .promo svg { flex: none; }
+  .promo h2 { font-size: 22px; font-weight: 700; margin: 0 0 4px; }
+  .promo p { margin: 0; color: var(--muted); font-size: 15px; }
+  .promo .go { display: inline-block; margin-top: 14px; background: var(--flesh-deep); color: var(--button-text); border-radius: 999px; padding: 8px 18px; font-weight: 600; font-size: 15px; }
+  .promo:hover .go { filter: brightness(1.08); }
+  @media (max-width: 520px) { .promo { flex-direction: column; align-items: flex-start; } .overall h1 { font-size: 22px; } }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <a class="brand" href="https://kiwikv.my.id/">kiwikv <span id="t-status">status</span></a>
+    <a class="brand display" href="https://kiwikv.my.id/"><svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#7a5c3e"/><circle cx="32" cy="32" r="26.5" fill="#b5d65a"/><circle cx="32" cy="32" r="7" fill="#f5f8ec"/><g fill="#241c14"><ellipse cx="45.00" cy="32.00" rx="1.4" ry="2.6" transform="rotate(90 45.00 32.00)"/><ellipse cx="43.26" cy="38.50" rx="1.4" ry="2.6" transform="rotate(120 43.26 38.50)"/><ellipse cx="38.50" cy="43.26" rx="1.4" ry="2.6" transform="rotate(150 38.50 43.26)"/><ellipse cx="32.00" cy="45.00" rx="1.4" ry="2.6" transform="rotate(180 32.00 45.00)"/><ellipse cx="25.50" cy="43.26" rx="1.4" ry="2.6" transform="rotate(210 25.50 43.26)"/><ellipse cx="20.74" cy="38.50" rx="1.4" ry="2.6" transform="rotate(240 20.74 38.50)"/><ellipse cx="19.00" cy="32.00" rx="1.4" ry="2.6" transform="rotate(270 19.00 32.00)"/><ellipse cx="20.74" cy="25.50" rx="1.4" ry="2.6" transform="rotate(300 20.74 25.50)"/><ellipse cx="25.50" cy="20.74" rx="1.4" ry="2.6" transform="rotate(330 25.50 20.74)"/><ellipse cx="32.00" cy="19.00" rx="1.4" ry="2.6" transform="rotate(360 32.00 19.00)"/><ellipse cx="38.50" cy="20.74" rx="1.4" ry="2.6" transform="rotate(390 38.50 20.74)"/><ellipse cx="43.26" cy="25.50" rx="1.4" ry="2.6" transform="rotate(420 43.26 25.50)"/></g></svg><span class="wordmark">kiwi<span class="kv">kv</span></span><span class="tag" id="t-status">status</span></a>
     <div class="lang" role="group" aria-label="Language">
       <button type="button" data-lang="en">EN</button>
       <button type="button" data-lang="id">ID</button>
@@ -66,7 +93,7 @@
   <section id="note" class="card note" hidden><p id="note-text"></p><p class="sub" id="note-at"></p></section>
 
   <section class="card">
-    <div class="overall"><span class="dot" id="overall-dot"></span><h1 id="overall">…</h1></div>
+    <div class="overall"><span class="dot" id="overall-dot"></span><h1 class="display" id="overall">…</h1></div>
     <p class="sub" id="checked"></p>
   </section>
 
@@ -83,38 +110,49 @@
     <ul class="plain" id="events"></ul>
   </section>
 
-  <footer><span id="t-footer"></span> · <a href="https://kiwikv.my.id/">kiwikv.my.id</a></footer>
+  <a class="card promo" href="https://kiwikv.my.id/">
+    <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#7a5c3e"/><circle cx="32" cy="32" r="26.5" fill="#b5d65a"/><circle cx="32" cy="32" r="7" fill="#f5f8ec"/><g fill="#241c14"><ellipse cx="45.00" cy="32.00" rx="1.4" ry="2.6" transform="rotate(90 45.00 32.00)"/><ellipse cx="43.26" cy="38.50" rx="1.4" ry="2.6" transform="rotate(120 43.26 38.50)"/><ellipse cx="38.50" cy="43.26" rx="1.4" ry="2.6" transform="rotate(150 38.50 43.26)"/><ellipse cx="32.00" cy="45.00" rx="1.4" ry="2.6" transform="rotate(180 32.00 45.00)"/><ellipse cx="25.50" cy="43.26" rx="1.4" ry="2.6" transform="rotate(210 25.50 43.26)"/><ellipse cx="20.74" cy="38.50" rx="1.4" ry="2.6" transform="rotate(240 20.74 38.50)"/><ellipse cx="19.00" cy="32.00" rx="1.4" ry="2.6" transform="rotate(270 19.00 32.00)"/><ellipse cx="20.74" cy="25.50" rx="1.4" ry="2.6" transform="rotate(300 20.74 25.50)"/><ellipse cx="25.50" cy="20.74" rx="1.4" ry="2.6" transform="rotate(330 25.50 20.74)"/><ellipse cx="32.00" cy="19.00" rx="1.4" ry="2.6" transform="rotate(360 32.00 19.00)"/><ellipse cx="38.50" cy="20.74" rx="1.4" ry="2.6" transform="rotate(390 38.50 20.74)"/><ellipse cx="43.26" cy="25.50" rx="1.4" ry="2.6" transform="rotate(420 43.26 25.50)"/></g></svg>
+    <div>
+      <h2 class="display" id="t-promo-title"></h2>
+      <p id="t-promo-text"></p>
+      <span class="go" id="t-promo-go"></span>
+    </div>
+  </a>
 </main>
 
 <script>
   // The checks' results live on this repository's `data` branch (scripts/check.mjs).
   const DATA = 'https://raw.githubusercontent.com/kiwikvhq/status/data/';
   const DAYS = 90;
-  // A round is due every 5 minutes; past this the page says the checks have stopped.
-  const STALE_MIN = 20;
+  // A round is due every 5 minutes; "Checked n min ago" shows up to this age.
+  const RECENT_MIN = 20;
 
   const TEXT = {
     en: {
       status: 'status', allUp: 'Everything is working', someSlow: 'Some parts are slow', someDown: 'Something isn’t working',
       noData: 'No checks yet', checked: (m) => (m < 1 ? 'Checked just now' : `Checked ${m} min ago`),
-      stale: (m) => `The checks stopped ${m} minutes ago, so this may be out of date.`,
       up: 'Up', slow: 'Slow', down: 'Down', ms: (n) => `${n} ms`, uptime: (p) => `${p}% up over ${DAYS} days`,
       daysAgo: `${DAYS} days ago`, today: 'Today', outside: 'Seen from outside (UptimeRobot)',
       outsideSub: 'A second, independent check from UptimeRobot’s servers.',
       ur: { up: 'Up', down: 'Down', paused: 'Paused', pending: 'Not checked yet', unknown: 'Unknown' },
       events: 'Recent changes', wentDown: (n) => `${n} went down`, cameBack: (n) => `${n} came back`,
-      footer: 'Checked every 5 minutes from GitHub', posted: (t) => `Posted ${t}`,
+      posted: (t) => `Posted ${t}`,
+      promoTitle: 'Storage that keeps every version.',
+      promoText: 'Save JSON, text or files with one HTTP request. kiwikv keeps the last 10 versions of every key. Free plan with 1 GB.',
+      promoGo: 'Start free',
     },
     id: {
       status: 'status', allUp: 'Semua berjalan normal', someSlow: 'Beberapa bagian lambat', someDown: 'Ada yang tidak berjalan',
       noData: 'Belum ada pemeriksaan', checked: (m) => (m < 1 ? 'Baru saja diperiksa' : `Diperiksa ${m} menit lalu`),
-      stale: (m) => `Pemeriksaan berhenti ${m} menit lalu, jadi info ini mungkin sudah lama.`,
       up: 'Normal', slow: 'Lambat', down: 'Gangguan', ms: (n) => `${n} md`, uptime: (p) => `${p}% normal dalam ${DAYS} hari`,
       daysAgo: `${DAYS} hari lalu`, today: 'Hari ini', outside: 'Dilihat dari luar (UptimeRobot)',
       outsideSub: 'Pemeriksaan kedua yang terpisah dari server UptimeRobot.',
       ur: { up: 'Normal', down: 'Gangguan', paused: 'Dijeda', pending: 'Belum diperiksa', unknown: 'Tidak diketahui' },
       events: 'Perubahan terakhir', wentDown: (n) => `${n} mengalami gangguan`, cameBack: (n) => `${n} kembali normal`,
-      footer: 'Diperiksa tiap 5 menit dari GitHub', posted: (t) => `Diposting ${t}`,
+      posted: (t) => `Diposting ${t}`,
+      promoTitle: 'Setiap versi data Anda tersimpan.',
+      promoText: 'Simpan JSON, teks, atau file dengan satu request HTTP. kiwikv menyimpan 10 versi terakhir dari setiap key. Paket gratis dengan 1 GB.',
+      promoGo: 'Mulai gratis',
     },
   };
 
@@ -147,7 +185,9 @@
     document.documentElement.lang = lang;
     for (const b of document.querySelectorAll('.lang button')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
     $('t-status').textContent = t.status;
-    $('t-footer').textContent = t.footer;
+    $('t-promo-title').textContent = t.promoTitle;
+    $('t-promo-text').textContent = t.promoText;
+    $('t-promo-go').textContent = t.promoGo;
 
     // The note.
     const note = state.note;
@@ -164,13 +204,9 @@
     const worst = checks.some((c) => !c.ok) ? 'down' : checks.some((c) => c.slow) ? 'slow' : checks.length ? 'up' : '';
     $('overall-dot').className = `dot ${worst}`;
     $('overall').textContent = !checks.length ? t.noData : worst === 'down' ? t.someDown : worst === 'slow' ? t.someSlow : t.allUp;
-    const checked = $('checked');
-    checked.className = 'sub';
-    if (latest?.at) {
-      const mins = Math.floor((Date.now() - Date.parse(latest.at)) / 60000);
-      checked.textContent = mins > STALE_MIN ? t.stale(mins) : t.checked(mins);
-      if (mins > STALE_MIN) checked.className = 'sub stale';
-    } else checked.textContent = '';
+    // When the last round ran, only while it is recent.
+    const mins = latest?.at ? Math.floor((Date.now() - Date.parse(latest.at)) / 60000) : Infinity;
+    $('checked').textContent = mins <= RECENT_MIN ? t.checked(mins) : '';
 
     // Each check, with a bar per day.
     const box = $('checks');
