@@ -1,0 +1,52 @@
+{
+  "at": "2026-12-24T02:34:07.269Z",
+  "checks": [
+    {
+      "id": "api",
+      "name": {
+        "en": "API",
+        "id": "API"
+      },
+      "ok": true,
+      "slow": false,
+      "ms": 418,
+      "status": 200
+    },
+    {
+      "id": "storage",
+      "name": {
+        "en": "Storage",
+        "id": "Penyimpanan"
+      },
+      "ok": true,
+      "slow": false,
+      "ms": 1074,
+      "status": 200
+    },
+    {
+      "id": "website",
+      "name": {
+        "en": "Website and dashboard",
+        "id": "Situs dan dasbor"
+      },
+      "ok": true,
+      "slow": false,
+      "ms": 469,
+      "status": 200
+    }
+  ],
+  "outside": [
+    {
+      "name": "api.kiwikv.my.id/healthz",
+      "status": "up"
+    },
+    {
+      "name": "api.kiwikv.my.id/readyz",
+      "status": "up"
+    },
+    {
+      "name": "kiwikv.my.id",
+      "status": "up"
+    }
+  ]
+}
