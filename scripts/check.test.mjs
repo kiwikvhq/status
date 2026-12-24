@@ -38,13 +38,13 @@ test("UptimeRobot's view, and nothing when it isn't set up or fails", async () =
   assert.equal(await outsideView(""), null);
   const ok = async () => Response.json({ stat: "ok", monitors: [
     { friendly_name: "API", url: "https://api.kiwikv.my.id/readyz", status: 2 },
-    { friendly_name: "Site", url: "https://kiwikv.my.id/", status: 9 },
+    { friendly_name: " ", url: "https://kiwikv.my.id/", status: 9 },
     { friendly_name: "Someone else's shop", url: "https://shop.example.com/", status: 2 },
     { friendly_name: "Look-alike", url: "https://kiwikv.my.id.example.com/", status: 2 },
     { friendly_name: "Keyword", url: "not a url", status: 2 },
   ] });
-  // Only kiwikv's own monitors, named by address, never by their private names.
-  assert.deepEqual(await outsideView("key", ok), [{ name: "api.kiwikv.my.id/readyz", status: "up" }, { name: "kiwikv.my.id", status: "down" }]);
+  // Only kiwikv's own monitors, by their names, or their address when they have none.
+  assert.deepEqual(await outsideView("key", ok), [{ name: "API", status: "up" }, { name: "kiwikv.my.id", status: "down" }]);
   assert.equal(await outsideView("key", async () => Response.json({ stat: "fail" })), null);
   assert.equal(await outsideView("key", async () => { throw new Error("x"); }), null);
 });

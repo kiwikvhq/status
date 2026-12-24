@@ -5,7 +5,7 @@ Whether [kiwikv](https://kiwikv.my.id)'s API, storage and dashboard are working 
 - **The page:** `docs/index.html`, served by GitHub Pages. It reads the results from the `data` branch.
 - **The checks:** `checks.json` lists what is checked. `scripts/check.mjs` checks each one (one retry, 10-second limit; slower than 2 seconds counts as slow) and saves the result to the `data` branch.
 - **When:** every 5 minutes, started from outside with a `repository_dispatch` of type `check`, and every 15 minutes by GitHub's own schedule as a backup. You can also run **Check** by hand from the Actions tab.
-- **UptimeRobot:** with an `UPTIMEROBOT_API_KEY` secret (a read-only key), the page also shows UptimeRobot's own view of its monitors on kiwikv.my.id (any others on the account are left out).
+- **UptimeRobot:** with an `UPTIMEROBOT_API_KEY` secret (a read-only key), the page also shows UptimeRobot's own view of its monitors on kiwikv.my.id by their UptimeRobot names (any others on the account are left out).
 - **Sign-in:** with a `SIGNIN_URL` repository variable, sign-in is checked too.
 
 ## Posting a note

@@ -59,7 +59,8 @@ export function isOwnMonitor(url) {
 
 /**
  * UptimeRobot's own view (read-only API key) of the monitors on OWN_DOMAIN,
- * named by their address, or null when it isn't set up or doesn't answer.
+ * by their names in UptimeRobot (or their address when they have none), or
+ * null when it isn't set up or doesn't answer.
  */
 export async function outsideView(key, fetcher = fetch) {
   if (!key) return null;
@@ -76,7 +77,9 @@ export async function outsideView(key, fetcher = fetch) {
       .filter((m) => isOwnMonitor(m.url))
       .map((m) => {
         const u = new URL(String(m.url));
-        return { name: (u.hostname + (u.pathname === "/" ? "" : u.pathname)).slice(0, 60), status: UR_STATUS[m.status] ?? "unknown" };
+        const address = u.hostname + (u.pathname === "/" ? "" : u.pathname);
+        const name = String(m.friendly_name ?? "").trim() || address;
+        return { name: name.slice(0, 60), status: UR_STATUS[m.status] ?? "unknown" };
       });
   } catch {
     return null;
