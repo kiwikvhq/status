@@ -44,7 +44,23 @@ export async function probe(url, fetcher = fetch) {
 
 const UR_STATUS = { 0: "paused", 1: "pending", 2: "up", 8: "down", 9: "down" };
 
-/** UptimeRobot's own view (read-only API key), or null when it isn't set up or doesn't answer. */
+/** Only monitors of these sites are shown; any others on the same UptimeRobot account stay private. */
+export const OWN_DOMAIN = "kiwikv.my.id";
+
+/** Whether a monitor's address is on OWN_DOMAIN or one of its subdomains. */
+export function isOwnMonitor(url) {
+  try {
+    const host = new URL(String(url)).hostname.toLowerCase();
+    return host === OWN_DOMAIN || host.endsWith(`.${OWN_DOMAIN}`);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * UptimeRobot's own view (read-only API key) of the monitors on OWN_DOMAIN,
+ * named by their address, or null when it isn't set up or doesn't answer.
+ */
 export async function outsideView(key, fetcher = fetch) {
   if (!key) return null;
   try {
@@ -56,7 +72,12 @@ export async function outsideView(key, fetcher = fetch) {
     });
     const body = await res.json();
     if (body?.stat !== "ok" || !Array.isArray(body.monitors)) return null;
-    return body.monitors.map((m) => ({ name: String(m.friendly_name ?? "").slice(0, 60), status: UR_STATUS[m.status] ?? "unknown" }));
+    return body.monitors
+      .filter((m) => isOwnMonitor(m.url))
+      .map((m) => {
+        const u = new URL(String(m.url));
+        return { name: (u.hostname + (u.pathname === "/" ? "" : u.pathname)).slice(0, 60), status: UR_STATUS[m.status] ?? "unknown" };
+      });
   } catch {
     return null;
   }
@@ -105,7 +126,7 @@ async function main() {
   await writeJson("daily.json", addToDaily(await readJson("daily.json", {}), at, results));
   await writeJson("events.json", addEvents(await readJson("events.json", []), previous, at, results));
   for (const r of results) console.log(`${r.id}: ${r.ok ? (r.slow ? "slow" : "up") : "down"} (${r.status}, ${r.ms} ms)`);
-  if (outside) console.log(`UptimeRobot: ${outside.map((m) => `${m.name} ${m.status}`).join(", ") || "no monitors"}`);
+  if (outside) console.log(`UptimeRobot: ${outside.length} monitor(s) on ${OWN_DOMAIN}`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) await main();
