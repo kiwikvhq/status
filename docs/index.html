@@ -70,6 +70,7 @@
   ul.plain li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; }
   ul.plain li:first-child { border-top: 0; }
   .muted { color: var(--muted); }
+  .sub a { color: var(--flesh-deep); text-underline-offset: 3px; }
   /* The note about kiwikv itself, leading to the homepage. */
   .promo { display: flex; align-items: center; gap: 20px; margin-top: 28px; padding: 24px; background: var(--soft); border-color: transparent; box-shadow: var(--shadow); text-decoration: none; color: inherit; }
   .promo svg { flex: none; }
@@ -126,6 +127,8 @@
   const DAYS = 90;
   // A round is due every 5 minutes; "Checked n min ago" shows up to this age.
   const RECENT_MIN = 20;
+  // UptimeRobot, by its referral link.
+  const UPTIMEROBOT_URL = 'https://uptimerobot.com/?red=kiwikv';
 
   const TEXT = {
     en: {
@@ -133,7 +136,7 @@
       noData: 'No checks yet', checked: (m) => (m < 1 ? 'Checked just now' : `Checked ${m} min ago`),
       up: 'Up', slow: 'Slow', down: 'Down', ms: (n) => `${n} ms`, uptime: (p) => `${p}% up over ${DAYS} days`,
       daysAgo: `${DAYS} days ago`, today: 'Today', outside: 'Seen from outside (UptimeRobot)',
-      outsideSub: 'A second, independent check from UptimeRobot’s servers.',
+      outsideSub: 'A second, independent check from UptimeRobot’s servers.', outsideLink: 'Monitor your own sites with UptimeRobot',
       ur: { up: 'Up', down: 'Down', paused: 'Paused', pending: 'Not checked yet', unknown: 'Unknown' },
       events: 'Recent changes', wentDown: (n) => `${n} went down`, cameBack: (n) => `${n} came back`,
       posted: (t) => `Posted ${t}`,
@@ -146,7 +149,7 @@
       noData: 'Belum ada pemeriksaan', checked: (m) => (m < 1 ? 'Baru saja diperiksa' : `Diperiksa ${m} menit lalu`),
       up: 'Normal', slow: 'Lambat', down: 'Gangguan', ms: (n) => `${n} md`, uptime: (p) => `${p}% normal dalam ${DAYS} hari`,
       daysAgo: `${DAYS} hari lalu`, today: 'Hari ini', outside: 'Dilihat dari luar (UptimeRobot)',
-      outsideSub: 'Pemeriksaan kedua yang terpisah dari server UptimeRobot.',
+      outsideSub: 'Pemeriksaan kedua yang terpisah dari server UptimeRobot.', outsideLink: 'Pantau situs Anda sendiri dengan UptimeRobot',
       ur: { up: 'Normal', down: 'Gangguan', paused: 'Dijeda', pending: 'Belum diperiksa', unknown: 'Tidak diketahui' },
       events: 'Perubahan terakhir', wentDown: (n) => `${n} mengalami gangguan`, cameBack: (n) => `${n} kembali normal`,
       posted: (t) => `Diposting ${t}`,
@@ -250,7 +253,12 @@
     $('outside').hidden = !outside || !outside.length;
     if (outside && outside.length) {
       $('t-outside').textContent = t.outside;
-      $('t-outside-sub').textContent = t.outsideSub;
+      const sub = $('t-outside-sub');
+      const link = el('a', null, t.outsideLink);
+      link.href = UPTIMEROBOT_URL;
+      link.target = '_blank';
+      link.rel = 'sponsored noopener';
+      sub.replaceChildren(document.createTextNode(`${t.outsideSub} `), link);
       const list = $('outside-list');
       list.replaceChildren();
       for (const m of outside) {
