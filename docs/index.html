@@ -137,6 +137,7 @@
       up: 'Up', slow: 'Slow', down: 'Down', ms: (n) => `${n} ms`, uptime: (p) => `${p}% up over ${DAYS} days`,
       daysAgo: `${DAYS} days ago`, today: 'Today', outside: 'Seen from outside (UptimeRobot)',
       outsideSub: 'A second, independent check from UptimeRobot’s servers.', outsideLink: 'Monitor your own sites with UptimeRobot',
+      msNote: 'Response times are measured from GitHub’s servers, mostly in the United States. Yours depend on where you are and where your data is stored.',
       ur: { up: 'Up', down: 'Down', paused: 'Paused', pending: 'Not checked yet', unknown: 'Unknown' },
       events: 'Recent changes', wentDown: (n) => `${n} went down`, cameBack: (n) => `${n} came back`,
       posted: (t) => `Posted ${t}`,
@@ -150,6 +151,7 @@
       up: 'Normal', slow: 'Lambat', down: 'Gangguan', ms: (n) => `${n} md`, uptime: (p) => `${p}% normal dalam ${DAYS} hari`,
       daysAgo: `${DAYS} hari lalu`, today: 'Hari ini', outside: 'Dilihat dari luar (UptimeRobot)',
       outsideSub: 'Pemeriksaan kedua yang terpisah dari server UptimeRobot.', outsideLink: 'Pantau situs Anda sendiri dengan UptimeRobot',
+      msNote: 'Waktu respons diukur dari server GitHub, kebanyakan di Amerika Serikat. Waktu yang Anda alami tergantung lokasi Anda dan lokasi penyimpanan data Anda.',
       ur: { up: 'Normal', down: 'Gangguan', paused: 'Dijeda', pending: 'Belum diperiksa', unknown: 'Tidak diketahui' },
       events: 'Perubahan terakhir', wentDown: (n) => `${n} mengalami gangguan`, cameBack: (n) => `${n} kembali normal`,
       posted: (t) => `Diposting ${t}`,
@@ -247,6 +249,8 @@
       row.append(scale);
       box.append(row);
     }
+    // Where the times above come from, since they depend on it.
+    if (checks.length) box.append(el('p', 'sub', t.msNote));
 
     // UptimeRobot's view.
     const outside = latest?.outside;
