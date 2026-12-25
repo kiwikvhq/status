@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T19:30:18.067Z",
+ "at": "2026-12-25T19:35:17.522Z",
  "checks": [
   {
    "id": "api",
@@ -9,7 +9,7 @@
    },
    "ok": true,
    "slow": false,
-   "ms": 577,
+   "ms": 439,
    "status": 200
   },
   {
@@ -20,7 +20,7 @@
    },
    "ok": true,
    "slow": false,
-   "ms": 1187,
+   "ms": 1356,
    "status": 200
   },
   {
@@ -30,8 +30,8 @@
     "id": "Situs dan dasbor"
    },
    "ok": true,
-   "slow": false,
-   "ms": 630,
+   "slow": true,
+   "ms": 3222,
    "status": 200
   }
  ],
