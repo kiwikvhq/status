@@ -1,5 +1,5 @@
 {
- "at": "2026-12-28T20:25:22.029Z",
+ "at": "2026-12-28T20:30:15.163Z",
  "checks": [
   {
    "id": "api",
@@ -8,8 +8,8 @@
     "id": "API"
    },
    "ok": true,
-   "slow": false,
-   "ms": 320,
+   "slow": true,
+   "ms": 2185,
    "status": 200
   },
   {
@@ -20,7 +20,7 @@
    },
    "ok": true,
    "slow": false,
-   "ms": 970,
+   "ms": 1738,
    "status": 200
   },
   {
@@ -31,7 +31,7 @@
    },
    "ok": true,
    "slow": false,
-   "ms": 444,
+   "ms": 534,
    "status": 200
   }
  ],
