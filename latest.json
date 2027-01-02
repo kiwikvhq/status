@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T01:40:12.209Z",
+ "at": "2027-01-02T01:45:15.408Z",
  "checks": [
   {
    "id": "api",
@@ -9,7 +9,7 @@
    },
    "ok": true,
    "slow": false,
-   "ms": 1781,
+   "ms": 396,
    "status": 200
   },
   {
@@ -19,8 +19,8 @@
     "id": "Penyimpanan"
    },
    "ok": true,
-   "slow": true,
-   "ms": 2716,
+   "slow": false,
+   "ms": 1239,
    "status": 200
   },
   {
@@ -31,7 +31,7 @@
    },
    "ok": true,
    "slow": false,
-   "ms": 1834,
+   "ms": 324,
    "status": 200
   }
  ],
