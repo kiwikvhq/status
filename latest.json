@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T00:15:13.260Z",
+ "at": "2027-01-02T00:20:12.856Z",
  "checks": [
   {
    "id": "api",
@@ -8,8 +8,8 @@
     "id": "API"
    },
    "ok": true,
-   "slow": true,
-   "ms": 2721,
+   "slow": false,
+   "ms": 375,
    "status": 200
   },
   {
@@ -19,8 +19,8 @@
     "id": "Penyimpanan"
    },
    "ok": true,
-   "slow": true,
-   "ms": 3586,
+   "slow": false,
+   "ms": 1250,
    "status": 200
   },
   {
@@ -30,8 +30,8 @@
     "id": "Situs dan dasbor"
    },
    "ok": true,
-   "slow": true,
-   "ms": 4212,
+   "slow": false,
+   "ms": 458,
    "status": 200
   }
  ],
